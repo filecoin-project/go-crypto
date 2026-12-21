@@ -156,3 +156,14 @@ func generateMsg(msgLength uint) []byte {
 	}
 	return msg
 }
+
+func TestSignInvalidMsgLength(t *testing.T) {
+	sk, err := crypto.GenerateKey()
+	assert.NoError(t, err)
+
+	_, err = crypto.Sign(sk, make([]byte, 31))
+	assert.ErrorIs(t, err, crypto.ErrInvalidMsgLength)
+
+	_, err = crypto.Sign(sk, make([]byte, 33))
+	assert.ErrorIs(t, err, crypto.ErrInvalidMsgLength)
+}
