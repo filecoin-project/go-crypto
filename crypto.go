@@ -1,7 +1,7 @@
 package crypto
 
 import (
-	"bytes"
+	"crypto/subtle"
 	"crypto"
 	"crypto/rand"
 	"errors"
@@ -32,6 +32,9 @@ func PublicKey(sk []byte) []byte {
 
 // Sign signs the given message, which must be 32 bytes long.
 func Sign(sk, msg []byte) ([]byte, error) {
+	if len(msg) != 32 {
+		return nil, ErrInvalidMsgLength
+	}
 	pk, err := secpEc.NewPrivateKey(sk)
 	if err != nil {
 		return nil, err
@@ -43,7 +46,7 @@ func Sign(sk, msg []byte) ([]byte, error) {
 
 // Equals compares two private key for equality and returns true if they are the same.
 func Equals(sk, other []byte) bool {
-	return bytes.Equal(sk, other)
+	return subtle.ConstantTimeCompare(sk, other) == 1
 }
 
 // Verify checks the given signature and returns true if it is valid.
